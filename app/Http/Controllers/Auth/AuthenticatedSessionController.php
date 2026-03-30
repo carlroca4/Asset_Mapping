@@ -28,7 +28,13 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $user = $request->user();
+
+        if ($user && in_array($user->role, ['AssetOfficer', 'Facilities'])) {
+            return redirect()->route('admin_dashboard');
+        }
+
+        return redirect()->route('unit_head_dashboard');
     }
 
     /**
@@ -45,3 +51,4 @@ class AuthenticatedSessionController extends Controller
         return redirect('/');
     }
 }
+

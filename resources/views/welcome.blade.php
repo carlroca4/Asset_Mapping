@@ -25,12 +25,29 @@
             <div class="max-w-6xl mx-auto flex items-center justify-end gap-3">
                 @if (Route::has('login'))
                     @auth
-                        <a
-                            href="{{ url('/dashboard') }}"
-                            class="px-6 py-2 bg-white text-blue-600 font-semibold rounded-full text-sm hover:bg-gray-100 transition-colors"
-                        >
-                            Dashboard
-                        </a>
+                        @php $user = Auth::user(); @endphp
+                        @if($user && in_array($user->role, ['AssetOfficer', 'Facilities']))
+                            <a
+                                href="{{ route('admin_dashboard') }}"
+                                class="px-6 py-2 bg-white text-blue-600 font-semibold rounded-full text-sm hover:bg-gray-100 transition-colors"
+                            >
+                                Dashboard
+                            </a>
+                        @else
+                            <a
+                                href="{{ route('unit_head_dashboard') }}"
+                                class="px-6 py-2 bg-white text-blue-600 font-semibold rounded-full text-sm hover:bg-gray-100 transition-colors"
+                            >
+                                Dashboard
+                            </a>
+                        @endif
+
+                        <form method="POST" action="{{ route('logout') }}" class="inline ml-2">
+                            @csrf
+                            <button type="submit" class="px-4 py-2 bg-white text-blue-600 font-semibold rounded-full text-sm hover:bg-gray-100 transition-colors">
+                                Logout
+                            </button>
+                        </form>
                     @else
                         <a
                             href="{{ route('register') }}"
