@@ -33,6 +33,7 @@ class RegisteredUserController extends Controller
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'department' => ['nullable', 'string', 'max:255'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
@@ -40,6 +41,7 @@ class RegisteredUserController extends Controller
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
+            'department' => $request->department,
             'password' => Hash::make($request->password),
             'role' => 'Employee',
         ]);
@@ -51,4 +53,3 @@ class RegisteredUserController extends Controller
         return redirect()->route('unit_head_dashboard');
     }
 }
-

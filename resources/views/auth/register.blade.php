@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
@@ -63,6 +63,21 @@
                         class="w-full px-4 py-2 rounded-md border-0 focus:outline-none focus:ring-2 focus:ring-yellow-400"
                     />
                     @error('email')
+                        <span class="text-red-300 text-xs mt-1 block">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <!-- Department -->
+                <div>
+                    <label for="department" class="block text-white text-sm font-medium mb-2">Department</label>
+                    <input
+                        id="department"
+                        type="text"
+                        name="department"
+                        value="{{ old('department') }}"
+                        class="w-full px-4 py-2 rounded-md border-0 focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                    />
+                    @error('department')
                         <span class="text-red-300 text-xs mt-1 block">{{ $message }}</span>
                     @enderror
                 </div>

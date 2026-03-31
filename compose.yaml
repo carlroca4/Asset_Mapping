@@ -29,6 +29,7 @@ services:
             - selenium
     mysql:
         image: 'mysql:8.4'
+
         ports:
             - '${FORWARD_DB_PORT:-3306}:3306'
         environment:
@@ -68,7 +69,7 @@ services:
             retries: 3
             timeout: 5s
     meilisearch:
-        image: 'getmeili/meilisearch:latest'
+        image: 'getmeili/meilisearch:v1.39.0'
         ports:
             - '${FORWARD_MEILISEARCH_PORT:-7700}:7700'
         environment:
