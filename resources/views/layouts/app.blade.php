@@ -38,3 +38,17 @@
         </div>
     </body>
 </html>
+
+<!-- Defensive shim: ensure `mgt.clearMarks` exists to avoid runtime errors from external scripts -->
+<script>
+    try {
+        if (typeof window !== 'undefined') {
+            window.mgt = window.mgt || {};
+            if (typeof window.mgt.clearMarks !== 'function') {
+                window.mgt.clearMarks = function() { /* noop shim to avoid TypeError */ };
+            }
+        }
+    } catch (e) {
+        // silent
+    }
+</script>

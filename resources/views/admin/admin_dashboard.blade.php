@@ -17,10 +17,7 @@
 </head>
 <body class="bg-gray-100">
     <div class="flex h-screen">
-        <!-- Left Sidebar (shared include) -->
-        <div class="w-64">
-            @include('layouts.sidebar')
-        </div>
+        @include('layouts.sidebar')
 
         <!-- Main Content -->
         <div class="flex-1 overflow-auto">
