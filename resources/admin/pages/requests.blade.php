@@ -47,7 +47,7 @@
 								<tbody>
 									@forelse($requests as $r)
 										<tr class="border-b border-gray-200 hover:bg-gray-50">
-											<td class="px-6 py-4 text-sm text-gray-800">REQ-{{ $r->id }}</td>
+											<td class="px-6 py-4 text-sm text-gray-800"><a href="{{ route('admin.pages.requests.show', $r->id) }}" class="text-blue-600 hover:underline">REQ-{{ $r->id }}</a></td>
 											<td class="px-6 py-4 text-sm text-gray-800">{{ $r->asset->name ?? '—' }}</td>
 											<td class="px-6 py-4 text-sm text-gray-600">{{ $r->request_type }}</td>
 											<td class="px-6 py-4 text-sm text-gray-600">{{ $r->requester->name ?? '—' }}</td>

@@ -65,7 +65,7 @@
                         </div>
 
                         <div class="ml-6 flex-shrink-0">
-                            <a href="#" class="inline-flex items-center px-6 py-3 bg-orange-500 text-white rounded-lg shadow hover:bg-orange-600">+ Create Request</a>
+                            <a href="#" data-modal-open="request-modal" class="inline-flex items-center px-6 py-3 bg-orange-500 text-white rounded-lg shadow hover:bg-orange-600">+ Create Request</a>
                         </div>
                     </div>
                 </div>
@@ -94,7 +94,7 @@
                             <div class="text-green-600">→</div>
                         </a>
 
-                        <a href="#" class="flex items-center justify-between px-4 py-4 bg-orange-50 rounded-lg">
+                        <a href="#" data-modal-open="request-modal" class="flex items-center justify-between px-4 py-4 bg-orange-50 rounded-lg">
                             <div class="flex items-center gap-3">
                                 <div class="h-10 w-10 bg-orange-100 rounded-md flex items-center justify-center">📝</div>
                                 <div>
@@ -165,7 +165,7 @@
                                 </div>
                                 <div class="mt-3 flex gap-3">
                                     <a href="#" class="px-4 py-2 bg-gray-200 rounded-lg">View Details</a>
-                                    <a href="#" class="px-4 py-2 bg-blue-600 text-white rounded-lg">Create Request</a>
+                                    <a href="#" data-modal-open="request-modal" class="px-4 py-2 bg-blue-600 text-white rounded-lg">Create Request</a>
                                 </div>
                             </div>
                         </div>
@@ -178,7 +178,7 @@
                                 <p class="text-xs text-gray-400">QR-AST-002</p>
                                 <div class="mt-3 flex gap-3">
                                     <a href="#" class="px-4 py-2 bg-gray-200 rounded-lg">View Details</a>
-                                    <a href="#" class="px-4 py-2 bg-blue-600 text-white rounded-lg">Create Request</a>
+                                    <a href="#" data-modal-open="request-modal" class="px-4 py-2 bg-blue-600 text-white rounded-lg">Create Request</a>
                                 </div>
                             </div>
                         </div>
@@ -191,7 +191,7 @@
                                 <p class="text-xs text-gray-400">QR-AST-003</p>
                                 <div class="mt-3 flex gap-3">
                                     <a href="#" class="px-4 py-2 bg-gray-200 rounded-lg">View Details</a>
-                                    <a href="#" class="px-4 py-2 bg-blue-600 text-white rounded-lg">Create Request</a>
+                                    <a href="#" data-modal-open="request-modal" class="px-4 py-2 bg-blue-600 text-white rounded-lg">Create Request</a>
                                 </div>
                             </div>
                         </div>

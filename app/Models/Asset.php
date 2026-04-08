@@ -23,4 +23,9 @@ class Asset extends Model
     {
         return $this->hasMany(AssetAccountability::class, 'asset_id');
     }
+
+    public function requests()
+    {
+        return $this->hasMany(AssetRequest::class, 'asset_id');
+    }
 }

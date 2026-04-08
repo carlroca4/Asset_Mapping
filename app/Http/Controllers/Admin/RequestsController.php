@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
@@ -30,5 +29,66 @@ class RequestsController extends Controller
         ];
 
         return view('admin.pages.requests', compact('requests', 'counts'));
+    }
+
+    public function show($id)
+    {
+        $request = AssetRequest::with(['asset', 'requester'])->findOrFail($id);
+        return view('admin.pages.request_show', ['request' => $request]);
+    }
+
+    public function approve(Request $r, $id)
+    {
+        $req = AssetRequest::with('asset')->findOrFail($id);
+        $req->status = 'Approved';
+        $req->approved_by = auth()->id();
+        $req->save();
+
+        $asset = $req->asset;
+        if ($asset) {
+            switch ($req->request_type) {
+                case 'Repair':
+                    $asset->status = 'For Repair';
+                    break;
+                case 'Disposal':
+                    $asset->status = 'For Disposal';
+                    break;
+                case 'Pull Out':
+                    $asset->status = 'For Pull Out';
+                    break;
+                default:
+                    $asset->status = 'Active';
+            }
+            $asset->save();
+        }
+
+        return redirect()->route('admin.pages.requests.show', $id)->with('success', 'Request approved.');
+    }
+
+    public function reject(Request $r, $id)
+    {
+        $req = AssetRequest::findOrFail($id);
+        $req->status = 'Rejected';
+        $req->save();
+        return redirect()->route('admin.pages.requests.show', $id)->with('success', 'Request rejected.');
+    }
+
+    public function edit($id)
+    {
+        $request = AssetRequest::with(['asset', 'requester'])->findOrFail($id);
+        return view('admin.pages.request_edit', ['request' => $request]);
+    }
+
+    public function update(Request $r, $id)
+    {
+        $req = AssetRequest::findOrFail($id);
+        $validated = $r->validate([
+            'status' => 'required|in:Pending,Approved,Rejected',
+        ]);
+
+        $req->status = $validated['status'];
+        $req->save();
+
+        return redirect()->route('admin.pages.requests.show', $id)->with('success', 'Request updated.');
     }
 }

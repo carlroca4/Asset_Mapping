@@ -29,14 +29,10 @@ Route::middleware('auth')->group(function () {
         return view('admin.pages.dashboard');
     })->name('admin.pages.dashboard');
 
-    Route::get('/admin/pages/assets', function () {
-        return view('admin.pages.assets');
-    })->name('admin.pages.assets');
+    Route::get('/admin/pages/assets', [\App\Http\Controllers\Admin\AssetsController::class, 'index'])->name('admin.pages.assets');
 
     // Admin asset show (individual asset page)
-    Route::get('/admin/pages/assets/{id}', function ($id) {
-        return view('admin.pages.asset_show', ['id' => $id]);
-    })->name('admin.pages.assets.show');
+    Route::get('/admin/pages/assets/{id}', [\App\Http\Controllers\Admin\AssetsController::class, 'show'])->name('admin.pages.assets.show');
 
     // User asset index and show routes (separate from admin)
     Route::get('/user/assets', [\App\Http\Controllers\User\AssetsController::class, 'index'])->name('user.assets');
@@ -46,6 +42,11 @@ Route::middleware('auth')->group(function () {
     })->name('user.assets.show');
 
     Route::get('/admin/pages/requests', [\App\Http\Controllers\Admin\RequestsController::class, 'index'])->name('admin.pages.requests');
+    Route::get('/admin/pages/requests/{id}', [\App\Http\Controllers\Admin\RequestsController::class, 'show'])->name('admin.pages.requests.show');
+    Route::post('/admin/pages/requests/{id}/approve', [\App\Http\Controllers\Admin\RequestsController::class, 'approve'])->name('admin.pages.requests.approve');
+    Route::post('/admin/pages/requests/{id}/reject', [\App\Http\Controllers\Admin\RequestsController::class, 'reject'])->name('admin.pages.requests.reject');
+    Route::get('/admin/pages/requests/{id}/edit', [\App\Http\Controllers\Admin\RequestsController::class, 'edit'])->name('admin.pages.requests.edit');
+    Route::patch('/admin/pages/requests/{id}', [\App\Http\Controllers\Admin\RequestsController::class, 'update'])->name('admin.pages.requests.update');
 
     Route::get('/admin/pages/disposal', function () {
         return view('admin.pages.disposal');
@@ -95,10 +96,21 @@ require __DIR__.'/auth.php';
         return view('user.requests', compact('requests', 'counts'));
     })->name('user.requests');
 
+    // Accept POST to create a new request (form submission with optional image)
+    Route::post('/user/requests', [\App\Http\Controllers\User\RequestsController::class, 'store'])->middleware('auth')->name('user.requests.store');
 
 
 // User QR scanner (user)
 Route::get('/user/qr', function () {
     return view('user.qr');
 })->name('qr.scanner');
+
+
+
+
+// Added routes: admin assets controller (overrides placeholder closures)
+Route::middleware('auth')->group(function () {
+    Route::get('/admin/pages/assets', [\App\Http\Controllers\Admin\AssetsController::class, 'index'])->name('admin.pages.assets');
+    Route::get('/admin/pages/assets/{id}', [\App\Http\Controllers\Admin\AssetsController::class, 'show'])->name('admin.pages.assets.show');
+});
 

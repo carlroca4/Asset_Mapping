@@ -13,7 +13,7 @@
                     <h1 class="text-3xl font-bold text-gray-900">My Requests</h1>
                     <p class="text-gray-600 mt-1">Track status of your submitted requests</p>
                 </div>
-                <a href="#" class="px-4 py-2 bg-blue-600 text-white rounded-lg">+ New Request</a>
+                <a href="#" data-modal-open="request-modal" class="px-4 py-2 bg-blue-600 text-white rounded-lg">+ New Request</a>
             </div>
 
             <div class="grid grid-cols-1 gap-6">

@@ -9,7 +9,18 @@ class AssetRequest extends Model
     protected $table = 'asset_requests';
 
     protected $fillable = [
-        'asset_id', 'user', 'request_type', 'description', 'status', 'request_date', 'approved_by'
+        'asset_id',
+        'user',           // your migration uses 'user' (not user_id)
+        'request_type',
+        'description',
+        'status',
+        'request_date',
+        'approved_by',
+        'image_path'
+    ];
+
+    protected $casts = [
+        'request_date' => 'datetime',
     ];
 
     public function asset()
@@ -22,3 +33,4 @@ class AssetRequest extends Model
         return $this->belongsTo(User::class, 'user');
     }
 }
+?>
