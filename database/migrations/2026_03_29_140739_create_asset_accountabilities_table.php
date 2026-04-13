@@ -12,13 +12,29 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('asset_accountabilities', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('asset_id')->constrained()->cascadeOnDelete();
-        $table->foreignId('user')->constrained()->cascadeOnDelete();
-        $table->dateTime('assign_date');
-        $table->boolean('is_current')->default(true);
-        $table->timestamps();
-});
+            // keep existing primary key `id` to avoid breaking existing code
+            $table->id();
+
+            // assets primary key is `asset_id` (int), reference it explicitly
+            $table->unsignedInteger('asset_id');
+            $table->foreign('asset_id')->references('asset_id')->on('assets')->cascadeOnDelete();
+
+            // user who is accountable (unit head). Keep existing `user` column
+            $table->unsignedBigInteger('user')->nullable();
+            $table->foreign('user')->references('id')->on('users')->cascadeOnDelete();
+
+            // when the assignment happened
+            $table->dateTime('assign_date');
+
+            // whether this is the current accountability row
+            $table->tinyInteger('is_current')->default(1);
+
+            // optional transfer reason and freeform notes per ERD
+            $table->string('transfer_reason', 100)->nullable();
+            $table->text('notes')->nullable();
+
+            $table->timestamps();
+        });
     }
 
     /**

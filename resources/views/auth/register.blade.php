@@ -29,25 +29,21 @@
 
         <!-- Form Container -->
         <div class="bg-blue-600 rounded-lg p-8 border border-blue-500">
-            <form method="POST" action="{{ route('register') }}" class="space-y-5">
+            <form method="POST" action="{{ route('register') }}" class="space-y-5" enctype="multipart/form-data">
                 @csrf
 
-                <!-- Username -->
-                <div>
-                    <label for="name" class="block text-white text-sm font-medium mb-2">Username</label>
-                    <input
-                        id="name"
-                        type="text"
-                        name="name"
-                        value="{{ old('name') }}"
-                        required
-                        autofocus
-                        autocomplete="name"
-                        class="w-full px-4 py-2 rounded-md border-0 focus:outline-none focus:ring-2 focus:ring-yellow-400"
-                    />
-                    @error('name')
-                        <span class="text-red-300 text-xs mt-1 block">{{ $message }}</span>
-                    @enderror
+                <!-- First & Last Name (required) -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="first_name" class="block text-white text-sm font-medium mb-2">First name <span class="text-red-300">*</span></label>
+                        <input id="first_name" name="first_name" value="{{ old('first_name') }}" required autofocus class="w-full px-4 py-2 rounded-md border-0 focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                        @error('first_name')<span class="text-red-300 text-xs mt-1 block">{{ $message }}</span>@enderror
+                    </div>
+                    <div>
+                        <label for="last_name" class="block text-white text-sm font-medium mb-2">Last name <span class="text-red-300">*</span></label>
+                        <input id="last_name" name="last_name" value="{{ old('last_name') }}" required class="w-full px-4 py-2 rounded-md border-0 focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                        @error('last_name')<span class="text-red-300 text-xs mt-1 block">{{ $message }}</span>@enderror
+                    </div>
                 </div>
 
                 <!-- Email -->
@@ -69,17 +65,44 @@
 
                 <!-- Department -->
                 <div>
-                    <label for="department" class="block text-white text-sm font-medium mb-2">Department</label>
-                    <input
-                        id="department"
-                        type="text"
-                        name="department"
-                        value="{{ old('department') }}"
-                        class="w-full px-4 py-2 rounded-md border-0 focus:outline-none focus:ring-2 focus:ring-yellow-400"
-                    />
+                    <label for="department" class="block text-white text-sm font-medium mb-2">Department <span class="text-red-300">*</span></label>
+                    <select id="department" name="department" required class="w-full px-4 py-2 rounded-md border-0 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                        <option value="">Select department</option>
+                        <option value="Facilities" {{ old('department')=='Facilities' ? 'selected' : '' }}>Facilities</option>
+                        <option value="IT" {{ old('department')=='IT' ? 'selected' : '' }}>IT</option>
+                        <option value="LRC" {{ old('department')=='LRC' ? 'selected' : '' }}>LRC</option>
+                        <option value="Admission" {{ old('department')=='Admission' ? 'selected' : '' }}>Admission</option>
+                        <option value="SDAO" {{ old('department')=='SDAO' ? 'selected' : '' }}>SDAO</option>
+                        <option value="Marketing" {{ old('department')=='Marketing' ? 'selected' : '' }}>Marketing</option>
+                    </select>
                     @error('department')
                         <span class="text-red-300 text-xs mt-1 block">{{ $message }}</span>
                     @enderror
+                </div>
+
+                <!-- Employee Number -->
+                <div>
+                    <label for="employee_number" class="block text-white text-sm font-medium mb-2">Employee Number <span class="text-red-300">*</span></label>
+                    <input
+                        id="employee_number"
+                        type="text"
+                        name="employee_number"
+                        value="{{ old('employee_number') }}"
+                        required
+                        class="w-full px-4 py-2 rounded-md border-0 focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                    />
+                    @error('employee_number')
+                        <span class="text-red-300 text-xs mt-1 block">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                
+
+                <!-- Profile Photo -->
+                <div>
+                    <label for="profile_photo" class="block text-white text-sm font-medium mb-2">Profile photo <span class="text-red-300">*</span></label>
+                    <input id="profile_photo" type="file" name="profile_photo" accept="image/*" required class="w-full" />
+                    @error('profile_photo')<span class="text-red-300 text-xs mt-1 block">{{ $message }}</span>@enderror
                 </div>
 
                 <!-- Password -->

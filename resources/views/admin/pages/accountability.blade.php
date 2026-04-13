@@ -14,7 +14,7 @@
                     <div class="bg-white rounded-lg shadow p-6 flex items-center justify-between">
                         <div>
                             <p class="text-sm text-gray-500">Total Assigned Assets</p>
-                            <p class="text-3xl font-bold text-gray-800 mt-2">2,164</p>
+                            <p class="text-3xl font-bold text-gray-800 mt-2">{{ $counts['total_assigned'] ?? 0 }}</p>
                         </div>
                         <div class="bg-yellow-50 p-3 rounded-md">
                             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" class="text-yellow-400"><path d="M12 2l3 3h4v4l3 3v6h-6l-3 3-3-3H2v-6l3-3V5h4l3-3z" fill="currentColor"/></svg>
@@ -23,7 +23,7 @@
                     <div class="bg-white rounded-lg shadow p-6 flex items-center justify-between">
                         <div>
                             <p class="text-sm text-gray-500">Departments with Assets</p>
-                            <p class="text-3xl font-bold text-gray-800 mt-2">18</p>
+                            <p class="text-3xl font-bold text-gray-800 mt-2">{{ $counts['departments_with_assets'] ?? 0 }}</p>
                         </div>
                         <div class="bg-yellow-50 p-3 rounded-md">
                             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" class="text-yellow-400"><path d="M12 2l3 3h4v4l3 3v6h-6l-3 3-3-3H2v-6l3-3V5h4l3-3z" fill="currentColor"/></svg>
@@ -32,7 +32,7 @@
                     <div class="bg-white rounded-lg shadow p-6 flex items-center justify-between">
                         <div>
                             <p class="text-sm text-gray-500">Unassigned Assets</p>
-                            <p class="text-3xl font-bold text-gray-800 mt-2">34</p>
+                            <p class="text-3xl font-bold text-gray-800 mt-2">{{ $counts['unassigned'] ?? 0 }}</p>
                         </div>
                         <div class="bg-yellow-50 p-3 rounded-md">
                             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" class="text-yellow-400"><path d="M12 2l3 3h4v4l3 3v6h-6l-3 3-3-3H2v-6l3-3V5h4l3-3z" fill="currentColor"/></svg>
@@ -45,60 +45,29 @@
                     <h2 class="text-lg font-semibold text-gray-800 mb-4">Department Overview</h2>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <!-- Example card -->
-                        <div class="bg-white rounded-lg shadow p-6">
-                            <h3 class="text-lg font-semibold text-gray-800">College of Engineering</h3>
-                            <p class="text-yellow-500 mt-1">Dr. Maria Santos</p>
-                            <div class="flex items-center justify-between mt-6">
-                                <div>
-                                    <p class="text-sm text-gray-500">Total Assets</p>
-                                    <p class="text-xl font-bold text-gray-800">342</p>
-                                </div>
-                                <div class="text-sm text-gray-500">
-                                    <div class="flex items-center gap-4">
-                                        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-green-500"></span> Active: 298</div>
-                                        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span> For Repair: 24</div>
-                                        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-purple-400"></span> Pulled Out: 12</div>
+                        @if(!empty($departmentCards) && count($departmentCards))
+                            @foreach($departmentCards as $card)
+                                <div class="bg-white rounded-lg shadow p-6">
+                                    <h3 class="text-lg font-semibold text-gray-800">{{ $card['name'] }}</h3>
+                                    <p class="text-yellow-500 mt-1">{{ $card['head'] }}</p>
+                                    <div class="flex items-center justify-between mt-6">
+                                        <div>
+                                            <p class="text-sm text-gray-500">Total Assets</p>
+                                            <p class="text-xl font-bold text-gray-800">{{ $card['total'] }}</p>
+                                        </div>
+                                        <div class="text-sm text-gray-500">
+                                            <div class="flex items-center gap-4">
+                                                <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-green-500"></span> Active: {{ $card['active'] }}</div>
+                                                <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span> For Repair: {{ $card['for_repair'] }}</div>
+                                                <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-purple-400"></span> Pulled Out: {{ $card['pulled_out'] }}</div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-
-                        <div class="bg-white rounded-lg shadow p-6">
-                            <h3 class="text-lg font-semibold text-gray-800">ITSO</h3>
-                            <p class="text-yellow-500 mt-1">John Reyes</p>
-                            <div class="flex items-center justify-between mt-6">
-                                <div>
-                                    <p class="text-sm text-gray-500">Total Assets</p>
-                                    <p class="text-xl font-bold text-gray-800">186</p>
-                                </div>
-                                <div class="text-sm text-gray-500">
-                                    <div class="flex items-center gap-4">
-                                        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-green-500"></span> Active: 165</div>
-                                        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span> For Repair: 15</div>
-                                        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-purple-400"></span> Pulled Out: 4</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="bg-white rounded-lg shadow p-6">
-                            <h3 class="text-lg font-semibold text-gray-800">Finance Office</h3>
-                            <p class="text-yellow-500 mt-1">Anna Cruz</p>
-                            <div class="flex items-center justify-between mt-6">
-                                <div>
-                                    <p class="text-sm text-gray-500">Total Assets</p>
-                                    <p class="text-xl font-bold text-gray-800">124</p>
-                                </div>
-                                <div class="text-sm text-gray-500">
-                                    <div class="flex items-center gap-4">
-                                        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-green-500"></span> Active: 118</div>
-                                        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span> For Repair: 3</div>
-                                        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-purple-400"></span> Pulled Out: 2</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                            @endforeach
+                        @else
+                            <div class="col-span-3 text-gray-500">No departments found.</div>
+                        @endif
                     </div>
                 </div>
 
@@ -120,46 +89,22 @@
                                 </tr>
                             </thead>
                             <tbody class="bg-white divide-y text-sm text-gray-700">
-                                <tr>
-                                    <td class="px-6 py-5">AST-2024-0156</td>
-                                    <td class="px-6 py-5">Dell Latitude 5420 Laptop</td>
-                                    <td class="px-6 py-5">IT Equipment</td>
-                                    <td class="px-6 py-5">College of Engineering</td>
-                                    <td class="px-6 py-5 text-yellow-500">Dr. Maria Santos</td>
-                                    <td class="px-6 py-5">Jan 15, 2026</td>
-                                    <td class="px-6 py-5"><span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs">Active</span></td>
-                                    <td class="px-6 py-5"><a href="#" class="text-blue-600">View Details</a></td>
-                                </tr>
-                                <tr>
-                                    <td class="px-6 py-5">AST-2024-0298</td>
-                                    <td class="px-6 py-5">Epson EB-X05 Projector</td>
-                                    <td class="px-6 py-5">Presentation Equipment</td>
-                                    <td class="px-6 py-5">ITSO</td>
-                                    <td class="px-6 py-5 text-yellow-500">John Reyes</td>
-                                    <td class="px-6 py-5">Jan 22, 2026</td>
-                                    <td class="px-6 py-5"><span class="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs">For Repair</span></td>
-                                    <td class="px-6 py-5"><a href="#" class="text-blue-600">View Details</a></td>
-                                </tr>
-                                <tr>
-                                    <td class="px-6 py-5">AST-2024-0412</td>
-                                    <td class="px-6 py-5">HP LaserJet Pro M404n</td>
-                                    <td class="px-6 py-5">Office Equipment</td>
-                                    <td class="px-6 py-5">Finance Office</td>
-                                    <td class="px-6 py-5 text-yellow-500">Anna Cruz</td>
-                                    <td class="px-6 py-5">Feb 5, 2026</td>
-                                    <td class="px-6 py-5"><span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs">Active</span></td>
-                                    <td class="px-6 py-5"><a href="#" class="text-blue-600">View Details</a></td>
-                                </tr>
-                                <tr>
-                                    <td class="px-6 py-5">AST-2024-0523</td>
-                                    <td class="px-6 py-5">Executive Office Chair</td>
-                                    <td class="px-6 py-5">Furniture</td>
-                                    <td class="px-6 py-5">Administration</td>
-                                    <td class="px-6 py-5 text-yellow-500">Robert Garcia</td>
-                                    <td class="px-6 py-5">Feb 12, 2026</td>
-                                    <td class="px-6 py-5"><span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs">Active</span></td>
-                                    <td class="px-6 py-5"><a href="#" class="text-blue-600">View Details</a></td>
-                                </tr>
+                                    @forelse($accountabilities as $acc)
+                                    <tr>
+                                        <td class="px-6 py-5">{{ $acc->asset->asset_code ?? ('AST-' . $acc->asset_id) }}</td>
+                                        <td class="px-6 py-5">{{ $acc->asset->asset_name ?? '—' }}</td>
+                                        <td class="px-6 py-5">{{ $acc->asset->category ?? '—' }}</td>
+                                        <td class="px-6 py-5">{{ optional($acc->userObj)->department ?? '—' }}</td>
+                                        <td class="px-6 py-5 text-yellow-500">{{ $acc->userObj ? ($acc->userObj->first_name . ' ' . $acc->userObj->last_name) : ($acc->user ?? '—') }}</td>
+                                        <td class="px-6 py-5">{{ $acc->assign_date ? \Carbon\Carbon::parse($acc->assign_date)->format('M d, Y') : ($acc->created_at ? \Carbon\Carbon::parse($acc->created_at)->format('M d, Y') : '—') }}</td>
+                                        <td class="px-6 py-5">@if($acc->asset && $acc->asset->status) <span class="px-3 py-1 rounded-full text-xs {{ $acc->asset->status === 'Active' ? 'bg-green-100 text-green-700' : ($acc->asset->status === 'For Repair' ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-700') }}">{{ $acc->asset->status }}</span> @else — @endif</td>
+                                        <td class="px-6 py-5"><a href="{{ route('admin.pages.assets.show', $acc->asset->asset_id ?? $acc->asset_id) }}" class="text-blue-600">View Details</a></td>
+                                    </tr>
+                                    @empty
+                                    <tr>
+                                        <td colspan="8" class="px-6 py-4 text-center text-gray-500">No accountabilities found.</td>
+                                    </tr>
+                                    @endforelse
                             </tbody>
                         </table>
                     </div>

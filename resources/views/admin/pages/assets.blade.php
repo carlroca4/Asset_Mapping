@@ -28,19 +28,19 @@
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
                     <div class="bg-white p-6 rounded-lg border border-gray-200">
                         <p class="text-sm text-gray-500">Total Assets</p>
-                        <p class="text-3xl font-bold text-gray-800 mt-2">12</p>
+                        <p class="text-3xl font-bold text-gray-800 mt-2">{{ $counts['total'] ?? 0 }}</p>
                     </div>
                     <div class="bg-white p-6 rounded-lg border border-gray-200">
                         <p class="text-sm text-gray-500">Active Assets</p>
-                        <p class="text-3xl font-bold text-gray-800 mt-2">6</p>
+                        <p class="text-3xl font-bold text-gray-800 mt-2">{{ $counts['active'] ?? 0 }}</p>
                     </div>
                     <div class="bg-white p-6 rounded-lg border border-gray-200">
                         <p class="text-sm text-gray-500">Assets for Repair</p>
-                        <p class="text-3xl font-bold text-gray-800 mt-2">2</p>
+                        <p class="text-3xl font-bold text-gray-800 mt-2">{{ $counts['for_repair'] ?? 0 }}</p>
                     </div>
                     <div class="bg-white p-6 rounded-lg border border-gray-200">
                         <p class="text-sm text-gray-500">Disposed Assets</p>
-                        <p class="text-3xl font-bold text-gray-800 mt-2">2</p>
+                        <p class="text-3xl font-bold text-gray-800 mt-2">{{ $counts['disposed'] ?? 0 }}</p>
                     </div>
                 </div>
 
@@ -84,39 +84,39 @@
                                     <th class="px-6 py-4 text-left">DEPARTMENT ASSIGNED</th>
                                     <th class="px-6 py-4 text-left">ACCOUNTABLE UNIT HEAD</th>
                                     <th class="px-6 py-4 text-left">DATE ACQUIRED</th>
+                                    <th class="px-6 py-4 text-left">CURRENT LOCATION</th>
                                     <th class="px-6 py-4 text-left">LIFECYCLE STAGE</th>
                                     <th class="px-6 py-4 text-left">ACTIONS</th>
                                 </tr>
                             </thead>
                             <tbody class="bg-white divide-y">
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-6 py-4">AST-2024-0156</td>
-                                    <td class="px-6 py-4"><a href="{{ route('admin.pages.assets.show', ['id' => 'AST-2024-0156']) }}" class="text-blue-600">Dell Latitude 5420 Laptop</a></td>
-                                    <td class="px-6 py-4">IT Equipment</td>
-                                    <td class="px-6 py-4">College of Engineering</td>
-                                    <td class="px-6 py-4">Dr. Maria Santos</td>
-                                    <td class="px-6 py-4">Jan 15, 2024</td>
-                                    <td class="px-6 py-4"><span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs">Active</span></td>
-                                    <td class="px-6 py-4">
-                                        <a href="{{ route('admin.pages.assets.show', ['id' => 'AST-2024-0156']) }}" class="text-blue-600 mr-3">View</a>
-                                        <a href="#" class="text-gray-600 mr-3">Edit</a>
-                                        <a href="#" class="text-gray-600">QR</a>
-                                    </td>
-                                </tr>
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-6 py-4">AST-2024-0298</td>
-                                    <td class="px-6 py-4"><a href="{{ route('admin.pages.assets.show', ['id' => 'AST-2024-0298']) }}" class="text-blue-600">Epson EB-X05 Projector</a></td>
-                                    <td class="px-6 py-4">Presentation Equipment</td>
-                                    <td class="px-6 py-4">ITSO</td>
-                                    <td class="px-6 py-4">Engr. Jose Reyes</td>
-                                    <td class="px-6 py-4">Feb 10, 2024</td>
-                                    <td class="px-6 py-4"><span class="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">For Repair</span></td>
-                                    <td class="px-6 py-4">
-                                        <a href="{{ route('admin.pages.assets.show', ['id' => 'AST-2024-0298']) }}" class="text-blue-600 mr-3">View</a>
-                                        <a href="#" class="text-gray-600 mr-3">Edit</a>
-                                        <a href="#" class="text-gray-600">QR</a>
-                                    </td>
-                                </tr>
+                                @forelse($assets as $asset)
+                                    @php
+                                        $currentAcc = $asset->accountabilities->firstWhere('is_current', 1);
+                                        $accUser = $currentAcc ? ($currentAcc->userObj ?? null) : null;
+                                        $loc = optional($asset->latestLocation)->location;
+                                        $locDisplay = $loc ? ($loc->building . ' ' . $loc->floor . ' Rm ' . $loc->room_number) : '—';
+                                    @endphp
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4">{{ $asset->asset_code ?? ('AST-' . $asset->asset_id) }}</td>
+                                        <td class="px-6 py-4"><a href="{{ route('admin.pages.assets.show', $asset->asset_id) }}" class="text-blue-600">{{ $asset->asset_name ?? '—' }}</a></td>
+                                        <td class="px-6 py-4">{{ $asset->category ?? '—' }}</td>
+                                        <td class="px-6 py-4">{{ optional($accUser)->department ?? '—' }}</td>
+                                        <td class="px-6 py-4">{{ optional($accUser)->first_name ? optional($accUser)->first_name . ' ' . optional($accUser)->last_name : '—' }}</td>
+                                        <td class="px-6 py-4">{{ $asset->acquisition_date ? \Carbon\Carbon::parse($asset->acquisition_date)->format('M d, Y') : '—' }}</td>
+                                        <td class="px-6 py-4">{{ $locDisplay }}</td>
+                                        <td class="px-6 py-4">@if($asset->status) <span class="px-3 py-1 rounded-full text-xs {{ $asset->status === 'Active' ? 'bg-green-100 text-green-700' : ($asset->status === 'For Repair' ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-700') }}">{{ $asset->status }}</span> @else — @endif</td>
+                                        <td class="px-6 py-4">
+                                            <a href="{{ route('admin.pages.assets.show', $asset->asset_id) }}" class="text-blue-600 mr-3">View</a>
+                                            <a href="{{ route('admin.pages.assets.edit', $asset->asset_id) }}" class="text-gray-600 mr-3">Edit</a>
+                                            <a href="#" class="text-gray-600">QR</a>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="9" class="px-6 py-4 text-center text-gray-500">No assets found.</td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>

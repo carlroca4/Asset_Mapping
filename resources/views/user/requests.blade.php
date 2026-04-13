@@ -22,7 +22,7 @@
                         <div class="flex items-start justify-between">
                             <div class="flex-1">
                                 <div class="flex items-center gap-3 mb-2">
-                                    <span class="text-sm text-gray-500">#REQ-{{ sprintf('%03d', $r->id) }}</span>
+                                    <span class="text-sm text-gray-500">#REQ-{{ sprintf('%03d', $r->request_id) }}</span>
                                     <span class="px-2 py-1 bg-orange-50 text-orange-700 rounded-full text-xs">{{ $r->request_type ?? 'Request' }}</span>
                                     @if($r->status)
                                         @if(strtolower($r->status) === 'pending')
@@ -53,7 +53,7 @@
                                 <div class="text-xs text-gray-400 mt-4">Last Updated</div>
                                 <div class="font-medium text-gray-700 mt-1">{{ \Carbon\Carbon::parse($r->updated_at ?? $r->created_at)->format('M d, Y') }}</div>
                                 <div class="mt-4">
-                                    <a href="{{ route('requests.show', $r->id) }}" class="text-blue-600">View Asset →</a>
+                                    <a href="{{ route('requests.show', $r->request_id) }}" class="text-blue-600">View Asset →</a>
                                 </div>
                             </div>
                         </div>

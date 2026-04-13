@@ -31,20 +31,35 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'employee_number' => ['required', 'string', 'max:20'],
+            'first_name' => ['required', 'string', 'max:50'],
+            'last_name' => ['required', 'string', 'max:50'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'department' => ['nullable', 'string', 'max:255'],
+            'department' => ['required', 'in:Facilities,IT,LRC,Admission,SDAO,Marketing'],
+            'profile_photo' => ['required','image','max:2048'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
         // Default new users to 'Employee' role
-        $user = User::create([
-            'name' => $request->name,
+        $data = [
+            'employee_number' => $request->employee_number,
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name,
             'email' => $request->email,
             'department' => $request->department,
-            'password' => Hash::make($request->password),
             'role' => 'Employee',
-        ]);
+            // store hashed password in password_hash column (migration uses this column)
+            'password_hash' => Hash::make($request->password),
+        ];
+
+        // no legacy `name` fallback — first and last name are required
+
+        if ($request->hasFile('profile_photo')) {
+            $path = $request->file('profile_photo')->store('profile_photos', 'public');
+            $data['profile_photo'] = $path;
+        }
+
+        $user = User::create($data);
 
         event(new Registered($user));
 

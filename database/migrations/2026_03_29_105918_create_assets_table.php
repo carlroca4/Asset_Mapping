@@ -12,17 +12,34 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('assets', function (Blueprint $table) {
-            $table->id();
-            $table->string('asset_code')->unique();
-            $table->string('asset_name');
-            $table->enum('category', ['IT Equipment','Furniture','Office Equipment','Fixture']);
-            $table->date('acquisition_date');
-            $table->decimal('acquisition_cost', 12, 2);
+            $table->increments('asset_id');
+            $table->unsignedBigInteger('user_id')->nullable();
+            $table->string('asset_code', 50)->unique();
+            $table->string('asset_name', 150);
+            $table->enum('category', [
+                'Furnitures and Fixtures',
+                'General and Office Equipment',
+                'Info and Equipment',
+                'laboratory Apparatus and equipment',
+                'library books',
+                'Motor vehicles',
+                'P.E Equipment',
+                'Low value Asset'
+            ])->nullable();
+            $table->date('acquisition_date')->nullable();
+            $table->decimal('acquisition_cost', 12, 2)->nullable();
             $table->enum('status', [
-            'Newly Acquired','Active','For Repair','For Pull Out','For Disposal','To Receive'
-             ]);
-            $table->string('qr_code_path')->nullable();
-            $table->timestamps();
+                'To Be Delivered',
+                'Received',
+                'Active',
+                'Inactive',
+                'Lost'
+            ])->default('Active');
+            $table->string('qr_code_path', 255)->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->nullable();
+
+            $table->foreign('user_id')->references('id')->on('users')->nullOnDelete();
         });
     }
 

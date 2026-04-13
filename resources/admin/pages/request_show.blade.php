@@ -18,36 +18,59 @@
                             @endif
                         </div>
                         <div class="flex-1">
-                            <h2 class="text-xl font-bold mb-2">REQ-{{ $request->id }} — {{ $request->asset->name ?? '—' }}</h2>
-                            <p class="text-sm text-gray-600 mb-4">Submitted by: {{ $request->requester->name ?? '—' }} on {{ \Carbon\Carbon::parse($request->request_date)->format('M d, Y') }}</p>
+                            <h2 class="text-xl font-bold mb-2">REQ-{{ $request->request_id }} — {{ $request->asset->asset_name ?? '—' }}</h2>
+                            <p class="text-sm text-gray-600 mb-4">Submitted by: {{ trim(($request->requester->first_name ?? '') . ' ' . ($request->requester->last_name ?? '')) ?: ($request->requester->email ?? '—') }} on {{ \Carbon\Carbon::parse($request->date_requested ?? $request->created_at)->format('M d, Y') }}</p>
 
-                            <p class="mb-4"><strong>Type:</strong> {{ $request->request_type }}</p>
-                            <p class="mb-4"><strong>Description:</strong><br>{{ $request->description ?? '—' }}</p>
+                            <div class="grid grid-cols-1 gap-3">
+                                <div><strong>Request Type:</strong> {{ $request->request_type ?? '—' }}</div>
+                                <div><strong>SAP PR Description:</strong> {{ $request->sap_pr_description ?? '—' }}</div>
+                                <div><strong>Nature of Request:</strong> {{ $request->nature_of_request ?? '—' }}</div>
+                                <div><strong>Item Type:</strong> {{ $request->item_type ?? '—' }}</div>
+                                <div><strong>Type of Request:</strong> {{ $request->type_of_request ?? '—' }}</div>
+                                <div><strong>Purpose / Description:</strong><br>{{ $request->purpose ?? $request->notes ?? '—' }}</div>
+                                <div><strong>Special Instruction:</strong> {{ $request->special_instruction ?? '—' }}</div>
+                                <div><strong>Date Requested:</strong> {{ $request->date_requested ? \Carbon\Carbon::parse($request->date_requested)->format('M d, Y') : '—' }}</div>
+                                <div><strong>Date Needed:</strong> {{ $request->date_needed ? \Carbon\Carbon::parse($request->date_needed)->format('M d, Y') : '—' }}</div>
+                                <div><strong>PR Number:</strong> {{ $request->pr_number ?? '—' }}</div>
+                                <div><strong>Charge To:</strong> {{ $request->charge_to ?? '—' }}</div>
+                                <div><strong>Notes:</strong> {{ $request->notes ?? '—' }}</div>
+                                <div><strong>Image:</strong>
+                                    @if($request->image_path)
+                                        <div class="mt-2"><img src="{{ Storage::url($request->image_path) }}" class="max-w-xs rounded" alt="Request Image"></div>
+                                    @else
+                                        <span> — </span>
+                                    @endif
+                                </div>
+                                <div><strong>Status:</strong>
+                                    @php $status = strtolower($request->status ?? ''); @endphp
+                                    @if($status === 'pending' || $status === 'approve')
+                                        <span class="inline-block px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">{{ $status === 'approve' ? 'Pending' : ucfirst($status) }}</span>
+                                    @elseif($status === 'reject' || $status === 'rejected')
+                                        <span class="inline-block px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs">Rejected</span>
+                                    @elseif($status === 'approved')
+                                        <span class="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs">Approved</span>
+                                    @else
+                                        <span class="inline-block px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs">{{ $request->status ?? '—' }}</span>
+                                    @endif
+                                </div>
 
-                            <p class="mb-4"><strong>Status:</strong>
-                                <span class="inline-block px-3 py-1 rounded-full text-xs
-                                    @if($request->status === 'Pending') bg-yellow-100 text-yellow-700
-                                    @elseif($request->status === 'Approved') bg-green-100 text-green-700
-                                    @elseif($request->status === 'Rejected') bg-red-100 text-red-700
-                                    @else bg-gray-100 text-gray-700 @endif">{{ $request->status }}</span>
-                            </p>
+                                <div class="flex gap-3 items-center pt-3">
+                                    <a href="{{ route('admin.pages.requests') }}" class="bg-gray-200 text-gray-800 px-4 py-2 rounded">Back</a>
 
-                            <div class="flex gap-3 items-center">
-                                <a href="{{ route('admin.pages.requests') }}" class="bg-gray-200 text-gray-800 px-4 py-2 rounded">Back</a>
+                                    @if(in_array($status, ['pending','approve','']))
+                                        <form action="{{ route('admin.pages.requests.approve', $request->request_id) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded">Approve</button>
+                                        </form>
 
-                                @if($request->status === 'Pending')
-                                    <form action="{{ route('admin.pages.requests.approve', $request->id) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded">Approve</button>
-                                    </form>
-
-                                    <form action="{{ route('admin.pages.requests.reject', $request->id) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded">Reject</button>
-                                    </form>
-                                @else
-                                    <a href="{{ route('admin.pages.requests.edit', $request->id) }}" class="bg-blue-600 text-white px-4 py-2 rounded">Edit</a>
-                                @endif
+                                        <form action="{{ route('admin.pages.requests.reject', $request->request_id) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded">Reject</button>
+                                        </form>
+                                    @else
+                                        <a href="{{ route('admin.pages.requests.edit', $request->request_id) }}" class="bg-blue-600 text-white px-4 py-2 rounded">Edit</a>
+                                    @endif
+                                </div>
                             </div>
                         </div>
                     </div>

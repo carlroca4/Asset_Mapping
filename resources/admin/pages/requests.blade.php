@@ -47,18 +47,19 @@
 								<tbody>
 									@forelse($requests as $r)
 										<tr class="border-b border-gray-200 hover:bg-gray-50">
-											<td class="px-6 py-4 text-sm text-gray-800"><a href="{{ route('admin.pages.requests.show', $r->id) }}" class="text-blue-600 hover:underline">REQ-{{ $r->id }}</a></td>
-											<td class="px-6 py-4 text-sm text-gray-800">{{ $r->asset->name ?? '—' }}</td>
+											<td class="px-6 py-4 text-sm text-gray-800"><a href="{{ route('admin.pages.requests.show', $r->request_id) }}" class="text-blue-600 hover:underline">REQ-{{ $r->request_id }}</a></td>
+											<td class="px-6 py-4 text-sm text-gray-800">{{ $r->asset->asset_name ?? '—' }}</td>
 											<td class="px-6 py-4 text-sm text-gray-600">{{ $r->request_type }}</td>
-											<td class="px-6 py-4 text-sm text-gray-600">{{ $r->requester->name ?? '—' }}</td>
-											<td class="px-6 py-4 text-sm text-gray-600">{{ \Carbon\Carbon::parse($r->request_date)->format('M d, Y') }}</td>
+											<td class="px-6 py-4 text-sm text-gray-600">{{ trim(($r->requester->first_name ?? '') . ' ' . ($r->requester->last_name ?? '')) ?: ($r->requester->email ?? '—') }}</td>
+											<td class="px-6 py-4 text-sm text-gray-600">{{ \Carbon\Carbon::parse($r->date_requested ?? $r->created_at)->format('M d, Y') }}</td>
 											<td class="px-6 py-4 text-sm">
-												@if($r->status === 'Pending')
-													<span class="inline-block px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">Pending</span>
-												@elseif($r->status === 'Approved')
-													<span class="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs">Approved</span>
-												@elseif($r->status === 'Rejected')
+												@php $status = strtolower($r->status ?? ''); @endphp
+												@if($status === 'pending' || $status === 'approve' || $status === 'approved')
+													<span class="inline-block px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">{{ $status === 'approve' ? 'Pending' : ucfirst($status) }}</span>
+												@elseif($status === 'reject' || $status === 'rejected')
 													<span class="inline-block px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs">Rejected</span>
+												@elseif($status === 'approved')
+													<span class="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs">Approved</span>
 												@else
 													<span class="inline-block px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs">{{ $r->status }}</span>
 												@endif
@@ -84,11 +85,11 @@
 						@if($selected)
 						<div>
 							<p class="text-xs text-gray-500">Request ID</p>
-							<p class="font-semibold text-gray-800 mb-3">REQ-{{ $selected->id }}</p>
+							<p class="font-semibold text-gray-800 mb-3">REQ-{{ $selected->request_id }}</p>
 							<p class="text-xs text-gray-500">Asset Name</p>
-							<p class="font-semibold text-gray-800 mb-3">{{ $selected->asset->name ?? '—' }}</p>
+							<p class="font-semibold text-gray-800 mb-3">{{ $selected->asset->asset_name ?? '—' }}</p>
 							<p class="text-xs text-gray-500">Submitted By</p>
-							<p class="font-semibold text-gray-800">{{ $selected->requester->name ?? '—' }}</p>
+							<p class="font-semibold text-gray-800">{{ trim(($selected->requester->first_name ?? '') . ' ' . ($selected->requester->last_name ?? '')) ?: ($selected->requester->email ?? '—') }}</p>
 						</div>
 						@else
 						<div class="text-gray-500">No request selected.</div>
