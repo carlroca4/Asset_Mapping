@@ -48,7 +48,7 @@
                             </div>
 
                             <div class="flex justify-center gap-2">
-                                <a href="{{ route('barcode.single.print', ['asset' => $asset->id, 'size' => request('size', '3x1.5')]) }}"
+                               route('barcode.single.print', $asset->asset_id)
                                    target="_blank"
                                    class="bg-gray-700 text-white px-3 py-2 rounded text-xs">
                                     Print This

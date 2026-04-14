@@ -32,21 +32,25 @@
                     class="bg-yellow-500 hover:bg-yellow-600 text-white px-5 py-2.5 rounded-lg font-medium shadow-sm transition-colors mb-4">
                     Create Request
                 </button>
+<div class="flex items-center gap-4 mb-4">
+    <button 
+        type="button" 
+        data-modal-open="request-modal"
+        class="bg-yellow-500 hover:bg-yellow-600 text-white px-5 py-2.5 rounded-lg font-medium shadow-sm transition-colors">
+        Create Request
+    </button>
 
-<<<<<<< HEAD
-                <a href="{{ route('barcode.labels') }}"
-   class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm">
-   View Barcode Labels
-</a>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-=======
-                <div class="mb-4 text-sm text-gray-600">
-                    Showing {{ $assets->total() }} assets
-                </div>
+    <a href="{{ route('barcode.labels') }}"
+       class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm">
+        View Barcode Labels
+    </a>
+</div>
 
-                <!-- Card grid (single-column card layout like the screenshot) -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
->>>>>>> bbe65b8387f61fce541b01728a3cad1c979fadce
+<div class="mb-4 text-sm text-gray-600">
+    Showing {{ $assets->total() }} assets
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     @foreach($assets as $asset)
                         <div class="bg-white rounded-lg shadow overflow-hidden">
                             <div class="h-40 bg-gray-100 flex items-center justify-center">
@@ -67,7 +71,6 @@
                                         <span class="text-xs text-gray-500">≡</span>
                                         <span>{{ $asset->category }}</span>
                                     </div>
-<<<<<<< HEAD
                                     @if($asset->accountabilities && $asset->accountabilities->first())
                                         <div class="text-xs text-gray-400 mt-3">
                                             Assigned: {{ optional($asset->accountabilities->first())->assign_date ? \Carbon\Carbon::parse($asset->accountabilities->first()->assign_date)->format('M j, Y') : '-' }}
@@ -96,8 +99,7 @@
     </select>
 </div>
                                     @endif
-=======
->>>>>>> bbe65b8387f61fce541b01728a3cad1c979fadce
+
                                 </div>
                                 <div class="text-sm text-gray-400 mt-4">Assigned: {{ optional($asset->accountabilities->first())->assign_date ? \Carbon\Carbon::parse($asset->accountabilities->first()->assign_date)->format('M d, Y') : '-' }}</div>
                             </div>
