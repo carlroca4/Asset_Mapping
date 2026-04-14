@@ -27,6 +27,10 @@
                 </button>
                 <div class="mb-4 text-sm text-gray-600">Showing {{ $assets->total() }} assets</div>
 
+                <a href="{{ route('barcode.labels') }}"
+   class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm">
+   View Barcode Labels
+</a>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     @foreach($assets as $asset)
                         <div class="bg-white rounded-lg shadow-sm overflow-hidden">
@@ -56,6 +60,29 @@
                                         <div class="text-xs text-gray-400 mt-3">
                                             Assigned: {{ optional($asset->accountabilities->first())->assign_date ? \Carbon\Carbon::parse($asset->accountabilities->first()->assign_date)->format('M j, Y') : '-' }}
                                         </div>
+                                        <div class="mb-3">
+    <label class="block text-sm font-medium text-gray-700 mb-1">Department</label>
+    <input
+        type="text"
+        name="department"
+        placeholder="Department"
+        class="w-full border border-gray-300 rounded px-3 py-2"
+    >
+</div>
+
+<div class="mb-3">
+    <label class="block text-sm font-medium text-gray-700 mb-1">Equipment Type</label>
+    <select
+        name="category"
+        class="w-full border border-gray-300 rounded px-3 py-2"
+    >
+        <option value="Office Equipment">Office Equipment</option>
+        <option value="Classroom Equipment">Classroom Equipment</option>
+        <option value="Laboratory Equipment">Laboratory Equipment</option>
+        <option value="Furniture and Fixtures">Furniture and Fixtures</option>
+        <option value="ICT Equipment">ICT Equipment</option>
+    </select>
+</div>
                                     @endif
                                 </div>
                             </div>

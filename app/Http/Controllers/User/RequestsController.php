@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Models\ActivityLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Models\AssetRequest;
 use App\Models\Asset;
@@ -13,50 +13,62 @@ class RequestsController extends Controller
 {
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'asset_id'      => 'nullable|integer|exists:assets,id',
-            'asset_name'    => 'required_without:asset_id|string|max:255',
-            'category'      => 'nullable|string|max:255',
-            // Allow all request types used in the UI (keeps validation strict but consistent)
-            'request_type'  => 'required|in:Repair,Replacement,Maintenance,Transfer,Pull Out,Disposal',
-            'description'   => 'nullable|string|max:1000',
-            'image'         => 'nullable|image|mimes:jpg,jpeg,png|max:10240',
-        ]);
+       $validated = $request->validate([
+    'asset_id'      => 'nullable|integer|exists:assets,id',
+    'asset_name'    => 'required_without:asset_id|string|max:255',
+    'department'    => 'nullable|string|max:255',
+    'category'      => 'nullable|string|max:255',
+    'request_type'  => 'required|in:Repair,Replacement,Maintenance,Transfer,Pull Out,Disposal',
+    'description'   => 'nullable|string|max:1000',
+    'image'         => 'nullable|image|mimes:jpg,jpeg,png|max:10240',
+]);
+        $user = $request->user();
 
-    $user = $request->user();
+        $assetId = $request->input('asset_id');
+        $asset = null;
 
-    // Resolve asset_id (either from input or by creating new asset)
-    $assetId = $request->input('asset_id');
+        if (!$assetId && $request->filled('asset_name')) {
+            $asset = Asset::where('asset_name', $request->input('asset_name'))->first();
 
-    if (!$assetId && $request->filled('asset_name')) {
-        $asset = Asset::where('asset_name', $request->input('asset_name'))->first();
+            if (!$asset) {
+                $assetCode = $request->input('asset_code') ?: Str::upper(Str::random(8));
 
-       if (!$asset) {
-    $assetCode = $request->input('asset_code') ?: Str::upper(Str::random(8));
-    while (Asset::where('asset_code', $assetCode)->exists()) {
-        $assetCode = Str::upper(Str::random(8));
-    }
+                while (Asset::where('asset_code', $assetCode)->exists()) {
+                    $assetCode = Str::upper(Str::random(8));
+                }
 
-    $asset = Asset::create([
-        'asset_code'       => $assetCode,
-        'asset_name'       => $request->input('asset_name'),
-        'category'         => $request->input('category'),
-        'acquisition_date' => $request->input('acquisition_date') ?: now()->toDateString(),
-        'acquisition_cost' => $request->input('acquisition_cost') ?: 0.00,
-        'status'           => $request->input('status') ?: 'Newly Acquired',
-    ]);
-} else {
-    // If asset already exists, update category when provided in the request
-    if ($request->filled('category') && $asset->category !== $request->input('category')) {
-        $asset->category = $request->input('category');
-        $asset->save();
-    }
-}
+              $asset = Asset::create([
+    'asset_code'       => $assetCode,
+    'asset_name'       => $request->input('asset_name'),
+    'department'       => $request->input('department'),
+    'category'         => $request->input('category'),
+    'acquisition_date' => $request->input('acquisition_date') ?: now()->toDateString(),
+    'acquisition_cost' => $request->input('acquisition_cost') ?: 0.00,
+    'status'           => 'newly_acquired',
+]);
+$asset->barcode_value = $asset->asset_code;
+$asset->save();
 
-$assetId = $asset->id;
-    }
+$asset->qr_code_value = 'NU-LIPA-ASSET-' . $asset->id;
+$asset->barcode_value = $asset->asset_code;
+$asset->save();
 
-    // Prepare data for AssetRequest
+                ActivityLog::create([
+                    'user_id' => auth()->id(),
+                    'asset_id' => $asset->id,
+                    'action' => 'asset_created',
+                    'description' => 'New asset was registered.',
+                ]);
+            } else {
+                if ($request->filled('category') && $asset->category !== $request->input('category')) {
+                    $asset->category = $request->input('category');
+                    $asset->save();
+                }
+            }
+
+            $assetId = $asset->id;
+        }
+
         $data = [
             'asset_id'     => $assetId,
             'user'         => $user->id,
@@ -66,14 +78,24 @@ $assetId = $asset->id;
             'request_date' => now(),
         ];
 
-    // Handle image upload
-    if ($request->hasFile('image')) {
-        $path = $request->file('image')->store('requests', 'public');
-        $data['image_path'] = $path;
-    }
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('requests', 'public');
+            $data['image_path'] = $path;
+        }
 
-    AssetRequest::create($data);
+        $createdRequest = AssetRequest::create($data);
 
-    return back()->with('success', 'Request submitted successfully.');
+        ActivityLog::create([
+            'user_id' => auth()->id(),
+            'asset_id' => $assetId,
+            'action' => 'request_submitted',
+            'description' => 'User submitted a '.$validated['request_type'].' request.',
+            'meta' => [
+                'request_id' => $createdRequest->id,
+                'request_type' => $validated['request_type'],
+            ],
+        ]);
+
+        return back()->with('success', 'Request submitted successfully.');
     }
 }

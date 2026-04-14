@@ -11,7 +11,10 @@ class Asset extends Model
 
     protected $fillable = [
         'asset_code',
+        'qr_code_value',
+        'barcode_value',
         'asset_name',
+        'department',
         'category',
         'acquisition_date',
         'acquisition_cost',

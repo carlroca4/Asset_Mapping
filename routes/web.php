@@ -1,8 +1,65 @@
 <?php
 
+use App\Models\Asset;
+use Illuminate\Http\Request;
+
+use App\Models\AssetRequest;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\RequestsController as AdminRequestsController;
+use App\Http\Controllers\User\RequestsController as UserRequestsController;
+use App\Http\Controllers\Admin\DashboardController;
 
+Route::get('/user/barcodes', function (Request $request) {
+    $assets = Asset::latest()->get();
+    return view('user.barcode', compact('assets'));
+})->middleware('auth')->name('barcode.labels');
+
+Route::get('/user/barcodes/print/single/{asset}', function (Asset $asset, Request $request) {
+    $assets = collect([$asset]);
+    $size = $request->get('size', '3x1.5');
+    return view('user.barcode-print', compact('assets', 'size'));
+})->middleware('auth')->name('barcode.single.print');
+
+Route::get('/user/barcodes/print/bulk', function (Request $request) {
+    $ids = $request->get('ids', []);
+    $size = $request->get('size', '3x1.5');
+
+    $assets = empty($ids)
+        ? Asset::latest()->get()
+        : Asset::whereIn('id', $ids)->get();
+
+    return view('user.barcode-print', compact('assets', 'size'));
+})->middleware('auth')->name('barcode.bulk.print');
+
+
+Route::get('/assets/search/code/{code}', function ($code, Request $request) {
+    $asset = Asset::where('barcode_value', $code)
+        ->orWhere('asset_code', $code)
+        ->firstOrFail();
+
+    return view('user.barcode-search-result', compact('asset'));
+})->middleware('auth')->name('assets.search.code');
+
+Route::get('/user/qr', function (Request $request) {
+    $assets = Asset::latest()->get();
+    return view('user.qr', compact('assets'));
+})->middleware('auth')->name('qr.scanner');
+
+Route::get('/scan/{qr}', function ($qr) {
+    $asset = Asset::where('qr_code_value', $qr)->firstOrFail();
+    return view('user.qr-result', compact('asset'));
+})->middleware('auth')->name('assets.scan');
+Route::get('/admin-dashboard', [DashboardController::class, 'index'])->name('admin_dashboard');
+Route::post('/user/requests', [UserRequestsController::class, 'store'])->name('user.requests.store');
+
+Route::get('/admin/requests', [AdminRequestsController::class, 'index'])->name('admin.requests.index');
+Route::post('/admin/requests/{id}/approve', [AdminRequestsController::class, 'approve'])->name('admin.requests.approve');
+Route::post('/admin/requests/{id}/approve-disposal', [AdminRequestsController::class, 'approveDisposalByAuditor'])->name('admin.requests.approve_disposal');
+Route::post('/admin/requests/{id}/reject', [AdminRequestsController::class, 'reject'])->name('admin.requests.reject');
+Route::post('/admin/requests/{id}/complete-repair', [AdminRequestsController::class, 'completeRepair'])
+    ->name('admin.requests.complete_repair');
 Route::get('/', function () {
     return view('welcome');
 });
@@ -102,9 +159,9 @@ require __DIR__.'/auth.php';
 
 // User QR scanner (user)
 Route::get('/user/qr', function () {
-    return view('user.qr');
+    $assets = Asset::latest()->get();
+    return view('user.qr', compact('assets'));
 })->name('qr.scanner');
-
 
 
 

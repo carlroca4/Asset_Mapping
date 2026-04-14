@@ -6,7 +6,29 @@
 
     <div class="flex-1 overflow-auto">
         @include('admin.partials.top-header', ['title' => 'My Requests'])
+        <div class="mb-3">
+    <label class="block text-sm font-medium text-gray-700 mb-1">Department</label>
+    <input
+        type="text"
+        name="department"
+        placeholder="Department"
+        class="w-full border border-gray-300 rounded px-3 py-2"
+    >
+</div>
 
+<div class="mb-3">
+    <label class="block text-sm font-medium text-gray-700 mb-1">Equipment Type</label>
+    <select
+        name="category"
+        class="w-full border border-gray-300 rounded px-3 py-2"
+    >
+        <option value="Office Equipment">Office Equipment</option>
+        <option value="Classroom Equipment">Classroom Equipment</option>
+        <option value="Laboratory Equipment">Laboratory Equipment</option>
+        <option value="Furniture and Fixtures">Furniture and Fixtures</option>
+        <option value="ICT Equipment">ICT Equipment</option>
+    </select>
+</div>
         <div class="p-6">
             <div class="bg-white rounded-lg border border-gray-200 p-6 mb-6 flex items-center justify-between">
                 <div>

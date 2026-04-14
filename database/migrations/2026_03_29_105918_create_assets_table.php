@@ -6,29 +6,29 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('assets', function (Blueprint $table) {
             $table->id();
             $table->string('asset_code')->unique();
+            $table->string('qr_code_value')->nullable()->unique();
+            $table->string('barcode_value')->nullable()->unique();
             $table->string('asset_name');
-            $table->enum('category', ['IT Equipment','Furniture','Office Equipment','Fixture']);
+            $table->string('category');
             $table->date('acquisition_date');
-            $table->decimal('acquisition_cost', 12, 2);
+            $table->decimal('acquisition_cost', 12, 2)->default(0);
             $table->enum('status', [
-            'Newly Acquired','Active','For Repair','For Pull Out','For Disposal','To Receive'
-             ]);
+                'newly_acquired',
+                'active',
+                'for_repair',
+                'for_disposal',
+                'disposed'
+            ])->default('newly_acquired');
             $table->string('qr_code_path')->nullable();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('assets');

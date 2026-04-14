@@ -60,7 +60,7 @@
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-gray-600 text-sm">Total Assets</p>
-                                <p class="text-3xl font-bold text-gray-800 mt-2">2,198</p>
+                               <p class="text-3xl font-bold text-gray-800 mt-2">{{ $counts['total_assets'] }}</p> 
                             </div>
                             <div class="text-4xl">📦</div>
                         </div>
@@ -69,7 +69,7 @@
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-gray-600 text-sm">Assets Acquired<br>This Month</p>
-                                <p class="text-3xl font-bold text-gray-800 mt-2">124</p>
+                                <p class="text-3xl font-bold text-gray-800 mt-2">{{ $counts['newly_acquired'] }}</p>
                             </div>
                             <div class="text-4xl">📈</div>
                         </div>
@@ -78,8 +78,7 @@
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-gray-600 text-sm">Pending Requests</p>
-                                <p class="text-3xl font-bold text-gray-800 mt-2">18</p>
-                            </div>
+                               <p class="text-3xl font-bold text-gray-800 mt-2">{{ $counts['pending_requests'] }}</p>
                             <div class="text-4xl">📋</div>
                         </div>
                     </div>
@@ -87,7 +86,7 @@
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-gray-600 text-sm">Assets for Repair</p>
-                                <p class="text-3xl font-bold text-gray-800 mt-2">43</p>
+                              <p class="text-3xl font-bold text-gray-800 mt-2">{{ $counts['for_repair'] }}</p>
                             </div>
                             <div class="text-4xl">🔧</div>
                         </div>
@@ -96,7 +95,7 @@
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-gray-600 text-sm">Disposed Assets</p>
-                                <p class="text-3xl font-bold text-gray-800 mt-2">156</p>
+                                <p class="text-3xl font-bold text-gray-800 mt-2">{{ $counts['disposed'] }}</p>
                             </div>
                             <div class="text-4xl">🗑️</div>
                         </div>
@@ -111,35 +110,36 @@
                     <div class="flex items-center gap-4 justify-between">
                         <div class="border-4 border-green-500 rounded-lg p-6 flex-1 text-center">
                             <div class="text-5xl font-bold text-green-500 mb-2">🛒</div>
-                            <p class="text-3xl font-bold text-green-500">124</p>
+                            <p class="text-3xl font-bold text-green-500">{{ $counts['newly_acquired'] }}</p>
                             <p class="text-gray-600 text-sm mt-2">Acquired</p>
                         </div>
                         <div class="text-2xl text-gray-400">›</div>
                         
                         <div class="border-4 border-blue-500 rounded-lg p-6 flex-1 text-center">
                             <div class="text-5xl font-bold text-blue-500 mb-2">✓</div>
-                            <p class="text-3xl font-bold text-blue-500">1847</p>
+                            <p class="text-3xl font-bold text-blue-500">{{ $counts['active'] }}</p>
+
                             <p class="text-gray-600 text-sm mt-2">Active</p>
                         </div>
                         <div class="text-2xl text-gray-400">›</div>
                         
                         <div class="border-4 border-yellow-500 rounded-lg p-6 flex-1 text-center">
                             <div class="text-5xl font-bold text-yellow-500 mb-2">🔧</div>
-                            <p class="text-3xl font-bold text-yellow-500">43</p>
+                            <p class="text-3xl font-bold text-yellow-500">{{ $counts['for_repair'] }}</p>
                             <p class="text-gray-600 text-sm mt-2">For Repair</p>
                         </div>
                         <div class="text-2xl text-gray-400">›</div>
                         
                         <div class="border-4 border-gray-400 rounded-lg p-6 flex-1 text-center">
                             <div class="text-5xl font-bold text-gray-400 mb-2">📉</div>
-                            <p class="text-3xl font-bold text-gray-400">28</p>
+                            <p class="text-3xl font-bold text-gray-400">{{ $counts['for_disposal'] }}</p>
                             <p class="text-gray-600 text-sm mt-2">Pulled Out</p>
                         </div>
                         <div class="text-2xl text-gray-400">›</div>
                         
                         <div class="border-4 border-red-500 rounded-lg p-6 flex-1 text-center">
                             <div class="text-5xl font-bold text-red-500 mb-2">✕</div>
-                            <p class="text-3xl font-bold text-red-500">156</p>
+                            <p class="text-3xl font-bold text-red-500">{{ $counts['disposed'] }}</p>
                             <p class="text-gray-600 text-sm mt-2">Disposed</p>
                         </div>
                     </div>
@@ -178,11 +178,22 @@
                     <div class="bg-white p-8 rounded-lg border border-gray-200">
                         <h2 class="text-lg font-bold text-gray-800 mb-6">Recent Activity</h2>
                         <div class="space-y-4">
-                            <div class="pb-4 border-b border-gray-200">
-                                <p class="text-gray-600 text-sm mb-1">Unit Head - Library Services</p>
-                                <p class="font-semibold text-gray-800">Disposal Request: Desktop Computer (Old)</p>
-                                <p class="text-xs text-gray-500 mt-1">⏰ 2 hours ago</p>
-                            </div>
+    @forelse($recentActivities as $log)
+        <div class="pb-4 border-b border-gray-200">
+            <p class="font-semibold text-gray-800">
+                {{ ucfirst(str_replace('_',' ', $log->action)) }}
+            </p>
+            <p class="text-gray-600 text-sm">
+                {{ $log->description }}
+            </p>
+            <p class="text-xs text-gray-500 mt-1">
+                ⏰ {{ $log->created_at->diffForHumans() }}
+            </p>
+        </div>
+    @empty
+        <p class="text-gray-500">No activity yet.</p>
+    @endforelse
+</div>
                             <div class="pb-4 border-b border-gray-200">
                                 <p class="font-semibold text-gray-800">Mark Garcia</p>
                                 <p class="text-gray-600 text-sm">ITSO Technician</p>
