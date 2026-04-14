@@ -17,38 +17,84 @@
 
         <form id="create-request-form" class="p-0" enctype="multipart/form-data" method="POST" action="{{ route('user.requests.store') }}">
             @csrf
+            <input type="hidden" name="create_asset_id" id="create_asset_id" value="" />
             <div class="p-6">
                 <div class="space-y-4 max-h-[65vh] overflow-y-auto pr-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Asset Name *</label>
+                        <label class="block text-sm font-medium text-gray-700">Asset (name) — leave blank if you will attach an existing asset id</label>
                         <input name="asset_name" type="text" placeholder="e.g., Dell Laptop, Office Chair" class="mt-2 w-full rounded-lg border px-4 py-3 focus:outline-none" />
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Asset Category *</label>
-                        <select name="category" class="mt-2 w-full rounded-lg border px-4 py-3">
-                            <option value="">Select a category</option>
-                            <option>IT Equipment</option>
-                            <option>Furniture</option>
-                            <option>Office Equipment</option>
-                            <option>Fixture</option>
-                        </select>
+                        <label class="block text-sm font-medium text-gray-700">Asset Category (optional)</label>
+                        <input name="asset_category" type="text" placeholder="e.g., Office Equipment" class="mt-2 w-full rounded-lg border px-4 py-3 focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">SAP PR Description</label>
+                        <textarea name="sap_pr_description" rows="2" placeholder="SAP PR description (optional)" class="mt-2 w-full rounded-lg border px-4 py-3"></textarea>
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Request Type *</label>
-                        <select name="request_type" class="mt-2 w-full rounded-lg border px-4 py-3">
-                            <option value="">Select request type</option>
-                            <option>Repair</option>
-                            <option>Transfer</option>
-                            <option>Pull Out</option>
-                            <option>Disposal</option>
-                        </select>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Nature of Request</label>
+                            <select name="nature_of_request" class="mt-2 w-full rounded-lg border px-4 py-3">
+                                <option value="">Select</option>
+                                <option value="Item">Item</option>
+                                <option value="Service">Service</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Item Type</label>
+                            <select name="item_type" class="mt-2 w-full rounded-lg border px-4 py-3">
+                                <option value="">Select</option>
+                                <option value="New item">New item</option>
+                                <option value="Exist_item">Exist item</option>
+                                <option value="Seasonal/One Off">Seasonal/One Off</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Type of Request</label>
+                            <select name="type_of_request" class="mt-2 w-full rounded-lg border px-4 py-3">
+                                <option value="">Select</option>
+                                <option value="CAPEX">CAPEX</option>
+                                <option value="Project Expenditure">Project Expenditure</option>
+                                <option value="Inventory Item">Inventory Item</option>
+                                <option value="Others">Others</option>
+                                <option value="ORG Supplies">ORG Supplies</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Description *</label>
-                        <textarea name="description" rows="5" placeholder="Describe the issue or reason for this request..." class="mt-2 w-full rounded-lg border px-4 py-3"></textarea>
+                        <textarea name="purpose" rows="4" placeholder="Describe the issue or reason for this request..." class="mt-2 w-full rounded-lg border px-4 py-3"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Special Instruction</label>
+                        <textarea name="special_instruction" rows="2" placeholder="Any special instructions..." class="mt-2 w-full rounded-lg border px-4 py-3"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Date Requested</label>
+                            <input name="date_requested" type="date" class="mt-2 w-full rounded-lg border px-4 py-3" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Date Needed</label>
+                            <input name="date_needed" type="date" class="mt-2 w-full rounded-lg border px-4 py-3" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">PR Number</label>
+                            <input name="pr_number" type="text" maxlength="50" class="mt-2 w-full rounded-lg border px-4 py-3" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Charge To</label>
+                        <input name="charge_to" type="text" maxlength="255" class="mt-2 w-full rounded-lg border px-4 py-3" />
                     </div>
 
                     <div>

@@ -23,6 +23,7 @@ class RequestsController extends Controller
 
     public function approve($id)
     {
+<<<<<<< HEAD
         $req = AssetRequest::with('asset')->findOrFail($id);
 
         $req->status = 'Approved';
@@ -57,6 +58,65 @@ class RequestsController extends Controller
             'meta' => [
                 'request_id' => $req->id,
             ],
+=======
+        $req = AssetRequest::with('asset', 'requester')->findOrFail($id);
+
+        // Determine or create asset
+        $asset = $req->asset;
+        if (! $asset) {
+            // create a new asset based on request data
+            $assetCode = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::random(8));
+            while (\App\Models\Asset::where('asset_code', $assetCode)->exists()) {
+                $assetCode = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::random(8));
+            }
+
+            $asset = \App\Models\Asset::create([
+                'asset_code' => $assetCode,
+                'asset_name' => $req->asset_name ?? ($req->purpose ?? 'Unknown'),
+                'category' => $req->asset_category ?? ($req->type_of_request ?? null),
+                'acquisition_date' => now()->toDateString(),
+                'acquisition_cost' => 0.00,
+                'status' => 'Active',
+            ]);
+        }
+
+        // Assign accountability: mark existing accountabilities as not current
+        \App\Models\AssetAccountability::where('asset_id', $asset->asset_id)->where('is_current', true)->update(['is_current' => false]);
+
+        // Create accountability for the requester
+        \App\Models\AssetAccountability::create([
+            'asset_id' => $asset->asset_id,
+            'user' => $req->user_id,
+            'assign_date' => now(),
+            'is_current' => true,
+        ]);
+
+        // Optionally, remove the request so it no longer appears
+        $req->delete();
+
+        return redirect()->route('admin.pages.requests')->with('success', 'Request approved and asset assigned.');
+    }
+
+    public function reject(Request $r, $id)
+    {
+        $req = AssetRequest::findOrFail($id);
+        $req->status = 'Rejected';
+        $req->save();
+        return redirect()->route('admin.pages.requests.show', $id)->with('success', 'Request rejected.');
+    }
+
+    public function edit($id)
+    {
+        $request = AssetRequest::with(['asset', 'requester'])->findOrFail($id);
+        return view('admin.pages.request_edit', ['request' => $request]);
+    }
+
+    public function update(Request $r, $id)
+    {
+        $req = AssetRequest::findOrFail($id);
+        $validated = $r->validate([
+            'status' => 'required|in:Pending,Approved,Rejected',
+>>>>>>> bbe65b8387f61fce541b01728a3cad1c979fadce
         ]);
 
         return back()->with('success', 'Request approved.');

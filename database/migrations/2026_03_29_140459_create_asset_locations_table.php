@@ -12,13 +12,26 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('asset_locations', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('asset_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('location_id')->constrained()->cascadeOnDelete();
+            // explicit PK name per ERD
+            $table->increments('asset_location_id');
+
+            // reference asset (assets.asset_id)
+            $table->unsignedInteger('asset_id');
+            $table->foreign('asset_id')->references('asset_id')->on('assets')->cascadeOnDelete();
+
+            // location reference (locations use `location_id` PK per ERD)
+            $table->unsignedInteger('location_id');
+            $table->foreign('location_id')->references('location_id')->on('locations')->cascadeOnDelete();
+
+            // assignment timestamp
             $table->dateTime('assign_date');
+
+            // preserve existing is_current flag if used elsewhere
             $table->boolean('is_current')->default(true);
-            $table->timestamps();
-});
+
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->nullable();
+        });
     }
 
     /**

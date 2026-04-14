@@ -66,7 +66,7 @@ Route::get('/', function () {
 
 Route::get('/dashboard', function () {
     $user = auth()->user();
-    if ($user && in_array($user->role, ['AssetOfficer', 'Facilities'])) {
+    if ($user && ($user->role === 'AssetOfficer' || $user->department === 'Facilities')) {
         return redirect()->route('admin_dashboard');
     }
     return redirect()->route('unit_head_dashboard');
@@ -90,12 +90,15 @@ Route::middleware('auth')->group(function () {
 
     // Admin asset show (individual asset page)
     Route::get('/admin/pages/assets/{id}', [\App\Http\Controllers\Admin\AssetsController::class, 'show'])->name('admin.pages.assets.show');
+    Route::get('/admin/pages/assets/{id}/edit', [\App\Http\Controllers\Admin\AssetsController::class, 'edit'])->name('admin.pages.assets.edit');
+    Route::patch('/admin/pages/assets/{id}', [\App\Http\Controllers\Admin\AssetsController::class, 'update'])->name('admin.pages.assets.update');
 
     // User asset index and show routes (separate from admin)
     Route::get('/user/assets', [\App\Http\Controllers\User\AssetsController::class, 'index'])->name('user.assets');
 
     Route::get('/user/assets/{id}', function ($id) {
-        return view('user.asset_show', ['id' => $id]);
+        $asset = \App\Models\Asset::with(['accountabilities.userObj', 'latestLocation.location'])->where('asset_id', $id)->firstOrFail();
+        return view('user.asset_show', ['asset' => $asset]);
     })->name('user.assets.show');
 
     Route::get('/admin/pages/requests', [\App\Http\Controllers\Admin\RequestsController::class, 'index'])->name('admin.pages.requests');
@@ -106,11 +109,75 @@ Route::middleware('auth')->group(function () {
     Route::patch('/admin/pages/requests/{id}', [\App\Http\Controllers\Admin\RequestsController::class, 'update'])->name('admin.pages.requests.update');
 
     Route::get('/admin/pages/disposal', function () {
-        return view('admin.pages.disposal');
+        // Fetch reports that represent disposals (including Pull Out mapped to Disposal)
+        $reports = \App\Models\Report::where('status', 'Disposal')->with('user')->latest()->get();
+
+        $disposals = $reports->map(function ($r) {
+            $assetId = $r->notes['asset_id'] ?? null;
+            $asset = $assetId ? \App\Models\Asset::where('asset_id', $assetId)->first() : null;
+
+            return (object) [
+                'disposal_id' => 'DSP-' . date('Y') . '-' . str_pad($r->reports_id, 4, '0', STR_PAD_LEFT),
+                'asset_name' => $asset?->asset_name ?? '—',
+                'category' => $asset?->category ?? '—',
+                'department' => $r->user?->department ?? ($asset?->unit_heads_id ?? '—'),
+                'disposed_by' => $r->user ? trim(($r->user->first_name ?? '') . ' ' . ($r->user->last_name ?? '')) : '—',
+                'reason' => $r->description ?? ($r->notes['type'] ?? '—'),
+                'date' => $r->created_at ? $r->created_at->format('M d, Y') : '—',
+                'status' => 'Pending',
+                'raw' => $r,
+            ];
+        });
+
+        return view('admin.pages.disposal', compact('disposals'));
     })->name('admin.pages.disposal');
 
     Route::get('/admin/pages/accountability', function () {
-        return view('admin.pages.accountability');
+        $counts = [];
+        $counts['total_assigned'] = \App\Models\AssetAccountability::count();
+        $counts['unassigned'] = \App\Models\Asset::whereDoesntHave('accountabilities')->count();
+
+        // Build per-department overview (exclude Facilities)
+        $departments = \App\Models\User::whereNotNull('department')->where('department', '<>', 'Facilities')->distinct()->pluck('department');
+
+        $departmentCards = []; // each: ['name','head','total','active','for_repair','pulled_out']
+        foreach ($departments as $dept) {
+            // total distinct assets with current accountability in this department
+            $total = \App\Models\AssetAccountability::where('is_current', 1)
+                ->whereHas('userObj', function ($q) use ($dept) { $q->where('department', $dept); })
+                ->distinct('asset_id')->count('asset_id');
+
+            $active = \App\Models\Asset::where('status', 'Active')
+                ->whereHas('accountabilities', function ($q) use ($dept) { $q->where('is_current', 1)->whereHas('userObj', function ($u) use ($dept) { $u->where('department', $dept); }); })
+                ->count();
+
+            $forRepair = \App\Models\Asset::where('status', 'For Repair')
+                ->whereHas('accountabilities', function ($q) use ($dept) { $q->where('is_current', 1)->whereHas('userObj', function ($u) use ($dept) { $u->where('department', $dept); }); })
+                ->count();
+
+            $pulledOut = \App\Models\Asset::where('status', 'Pulled Out')
+                ->whereHas('accountabilities', function ($q) use ($dept) { $q->where('is_current', 1)->whereHas('userObj', function ($u) use ($dept) { $u->where('department', $dept); }); })
+                ->count();
+
+            // find a head for display: prefer role 'UnitHead', else first user in dept
+            $head = \App\Models\User::where('department', $dept)->where('role', 'UnitHead')->first();
+            if (! $head) {
+                $head = \App\Models\User::where('department', $dept)->first();
+            }
+
+            $departmentCards[] = [
+                'name' => $dept,
+                'head' => $head ? ($head->first_name . ' ' . $head->last_name) : '—',
+                'total' => $total,
+                'active' => $active,
+                'for_repair' => $forRepair,
+                'pulled_out' => $pulledOut,
+            ];
+        }
+
+        $accountabilities = \App\Models\AssetAccountability::with(['asset','userObj'])->latest()->paginate(15);
+
+        return view('admin.pages.accountability', compact('counts', 'accountabilities', 'departmentCards'));
     })->name('admin.pages.accountability');
 
     Route::get('/admin/pages/logs', function () {
@@ -143,18 +210,31 @@ require __DIR__.'/auth.php';
     // User requests dashboard (card-style)
     Route::get('/user/requests', function () {
         $user = auth()->user();
-        $requests = \App\Models\AssetRequest::where('user', $user->id)->latest()->paginate(10);
-        $counts = [
-            'total' => $requests->total(),
-            'pending' => \App\Models\AssetRequest::where('user', $user->id)->where('status', 'Pending')->count(),
-            'approved' => \App\Models\AssetRequest::where('user', $user->id)->where('status', 'Approved')->count(),
-            'rejected' => \App\Models\AssetRequest::where('user', $user->id)->where('status', 'Rejected')->count(),
-        ];
+            // Fetch via the authenticated user's relation to ensure correct linkage
+            $requests = $user->assetRequests()->latest()->paginate(10);
+            $counts = [
+                'total' => $user->assetRequests()->count(),
+                'pending' => $user->assetRequests()->where('status', 'Pending')->count(),
+                'approved' => $user->assetRequests()->where('status', 'Approved')->count(),
+                'rejected' => $user->assetRequests()->where('status', 'Rejected')->count(),
+            ];
         return view('user.requests', compact('requests', 'counts'));
     })->name('user.requests');
 
     // Accept POST to create a new request (form submission with optional image)
     Route::post('/user/requests', [\App\Http\Controllers\User\RequestsController::class, 'store'])->middleware('auth')->name('user.requests.store');
+
+    // Show a single user request
+    Route::get('/user/requests/{id}', [\App\Http\Controllers\User\RequestsController::class, 'show'])->middleware('auth')->name('requests.show');
+
+    // User report form for an asset (form UI)
+    Route::get('/user/assets/{id}/report', function ($id) {
+        $asset = \App\Models\Asset::with(['accountabilities.userObj','latestLocation.location'])->where('asset_id', $id)->firstOrFail();
+        return view('user.report_form', ['asset' => $asset]);
+    })->middleware('auth')->name('user.assets.report');
+
+    // Submit user report for an asset
+    Route::post('/user/assets/{id}/report', [\App\Http\Controllers\User\ReportsController::class, 'store'])->middleware('auth')->name('user.reports.store');
 
 
 // User QR scanner (user)

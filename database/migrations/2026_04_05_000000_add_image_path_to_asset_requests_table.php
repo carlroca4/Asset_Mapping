@@ -15,7 +15,8 @@ return new class extends Migration
     {
         if (! Schema::hasColumn('asset_requests', 'image_path')) {
             Schema::table('asset_requests', function (Blueprint $table) {
-                $table->string('image_path')->nullable()->after('description');
+                // add after existing `sap_pr_description` column (was previously named `description`)
+                $table->string('image_path')->nullable()->after('sap_pr_description');
             });
         }
     }

@@ -12,13 +12,24 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('repair_histories', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('asset_id')->constrained()->cascadeOnDelete();
-        $table->text('repair_description');
-        $table->dateTime('repair_date');
-        $table->decimal('repair_cost', 10, 2);
-        $table->timestamps();
-});
+            // use explicit PK name per ERD
+            $table->increments('repair_id');
+
+            // reference asset (assets.asset_id)
+            $table->unsignedInteger('asset_id');
+            $table->foreign('asset_id')->references('asset_id')->on('assets')->cascadeOnDelete();
+
+            $table->text('repair_description');
+            $table->dateTime('repair_date');
+            $table->decimal('repair_cost', 10, 2)->nullable();
+
+            // status enum matching ERD
+            $table->enum('status', ['Pending', 'In Progress', 'Completed', 'Cancelled'])->default('Pending');
+
+            $table->text('notes')->nullable();
+
+            $table->timestamps();
+        });
     }
 
     /**

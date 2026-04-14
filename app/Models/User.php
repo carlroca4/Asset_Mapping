@@ -17,11 +17,16 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $fillable = [
-        'name',
+        'employee_number',
+        'first_name',
+        'last_name',
         'email',
-        'password',
+        'password_hash',
         'role',
         'department',
+        'profile_photo',
+        'qr_code_path',
+        'qr_generated_at',
     ];
 
     /**
@@ -30,7 +35,7 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $hidden = [
-        'password',
+        'password_hash',
         'remember_token',
     ];
 
@@ -41,6 +46,22 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
-        'password' => 'hashed',
+        'qr_generated_at' => 'datetime',
     ];
+
+    /**
+     * Get the password for authentication (override to use password_hash column).
+     */
+    public function getAuthPassword()
+    {
+        return $this->password_hash;
+    }
+
+    /**
+     * User has many asset requests.
+     */
+    public function assetRequests()
+    {
+        return $this->hasMany(\App\Models\AssetRequest::class, 'user_id', 'id');
+    }
 }

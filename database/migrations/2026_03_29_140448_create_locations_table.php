@@ -12,13 +12,18 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('locations', function (Blueprint $table) {
-            $table->id();
-            $table->string('building');
-            $table->string('floor');
-            $table->string('room_number');
-            $table->string('description')->nullable();
-            $table->timestamps();
-});
+            // explicit PK name per ERD
+            $table->increments('location_id');
+
+            // building, floor, room and optional description
+            $table->string('building', 100)->nullable();
+            $table->string('floor', 20)->nullable();
+            $table->string('room_number', 50)->nullable();
+            $table->string('description', 150)->nullable();
+
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->nullable();
+        });
     }
 
     /**

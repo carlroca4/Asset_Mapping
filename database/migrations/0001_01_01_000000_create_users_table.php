@@ -13,13 +13,18 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('employee_number')->nullable();
-            $table->string('email')->unique();
-            $table->string('department')->nullable();
-            $table->enum('role', ['Employee','AssetOfficer','Facilities']);
+            $table->string('employee_number', 20)->nullable();
+            $table->string('first_name', 50)->nullable();
+            $table->string('last_name', 50)->nullable();
+            $table->enum('department', ['Facilities','IT','LRC','Admission','SDAO','Marketing'])->nullable();
+            $table->string('email', 100)->unique();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('password_hash', 255);
+            $table->enum('role', ['Employee','Actor_Employee','Facilities'])->default('Employee');
             $table->enum('status', ['Active','Inactive'])->default('Active');
-            $table->string('password');
+            $table->string('profile_photo', 255)->nullable();
+            $table->string('qr_code_path', 255)->nullable();
+            $table->timestamp('qr_generated_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

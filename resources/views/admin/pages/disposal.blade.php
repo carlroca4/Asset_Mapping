@@ -48,36 +48,31 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y">
-                                <tr>
-                                    <td class="px-6 py-4">DSP-2024-0045</td>
-                                    <td class="px-6 py-4">HP Deskjet 2130 Printer</td>
-                                    <td class="px-6 py-4">Office Equipment</td>
-                                    <td class="px-6 py-4">Administration</td>
-                                    <td class="px-6 py-4">Sir Alex</td>
-                                    <td class="px-6 py-4">Damaged beyond repair</td>
-                                    <td class="px-6 py-4">Mar 20, 2026</td>
-                                    <td class="px-6 py-4"><span class="px-3 py-1 bg-gray-100 rounded-full text-xs">Completed</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="px-6 py-4">DSP-2024-0046</td>
-                                    <td class="px-6 py-4">Old Desktop Computer Set</td>
-                                    <td class="px-6 py-4">IT Equipment</td>
-                                    <td class="px-6 py-4">ITSO</td>
-                                    <td class="px-6 py-4">Sir Alex</td>
-                                    <td class="px-6 py-4">End of useful life</td>
-                                    <td class="px-6 py-4">Mar 18, 2026</td>
-                                    <td class="px-6 py-4"><span class="px-3 py-1 bg-gray-100 rounded-full text-xs">Completed</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="px-6 py-4">DSP-2024-0048</td>
-                                    <td class="px-6 py-4">Canon Scanner LiDE 120</td>
-                                    <td class="px-6 py-4">Office Equipment</td>
-                                    <td class="px-6 py-4">Finance Office</td>
-                                    <td class="px-6 py-4">Maria Santos</td>
-                                    <td class="px-6 py-4">Outdated technology</td>
-                                    <td class="px-6 py-4">Pending</td>
-                                    <td class="px-6 py-4"><span class="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">Pending</span></td>
-                                </tr>
+                                @if(isset($disposals) && $disposals->count())
+                                    @foreach($disposals as $d)
+                                        <tr>
+                                            <td class="px-6 py-4">{{ $d->disposal_id }}</td>
+                                            <td class="px-6 py-4">{{ $d->asset_name }}</td>
+                                            <td class="px-6 py-4">{{ $d->category }}</td>
+                                            <td class="px-6 py-4">{{ $d->department }}</td>
+                                            <td class="px-6 py-4">{{ $d->disposed_by }}</td>
+                                            <td class="px-6 py-4">{{ $d->reason }}</td>
+                                            <td class="px-6 py-4">{{ $d->date }}</td>
+                                            <td class="px-6 py-4"><span class="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">{{ $d->status }}</span></td>
+                                        </tr>
+                                    @endforeach
+                                @else
+                                    <tr>
+                                        <td class="px-6 py-4">—</td>
+                                        <td class="px-6 py-4">No disposal records yet</td>
+                                        <td class="px-6 py-4">—</td>
+                                        <td class="px-6 py-4">—</td>
+                                        <td class="px-6 py-4">—</td>
+                                        <td class="px-6 py-4">—</td>
+                                        <td class="px-6 py-4">—</td>
+                                        <td class="px-6 py-4"><span class="px-3 py-1 bg-gray-100 rounded-full text-xs">—</span></td>
+                                    </tr>
+                                @endif
                             </tbody>
                         </table>
                     </div>
