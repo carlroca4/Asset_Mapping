@@ -40,14 +40,17 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        // Default new users to 'Employee' role
+        // Default new users to 'Employee' role, but make the very first user an AssetOfficer (admin)
+        $isFirst = User::count() === 0;
+        $defaultRole = $isFirst ? 'AssetOfficer' : 'Employee';
+
         $data = [
             'employee_number' => $request->employee_number,
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'email' => $request->email,
             'department' => $request->department,
-            'role' => 'Employee',
+            'role' => $defaultRole,
             // store hashed password in password_hash column (migration uses this column)
             'password_hash' => Hash::make($request->password),
         ];
@@ -64,6 +67,11 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
 
         Auth::login($user);
+
+        // If this was the very first user, send them to the admin dashboard
+        if ($isFirst) {
+            return redirect()->route('admin_dashboard');
+        }
 
         return redirect()->route('unit_head_dashboard');
     }

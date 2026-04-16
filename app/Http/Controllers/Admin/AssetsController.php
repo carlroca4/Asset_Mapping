@@ -18,12 +18,62 @@ class AssetsController extends Controller
     {
         $query = Asset::with(['accountabilities.userObj', 'requests', 'latestLocation.location']);
 
+        // Build department cards (overview per department)
+        $departments = User::whereNotNull('department')->where('department','<>','Facilities')->distinct()->pluck('department');
+
+        $departmentCards = [];
+        foreach ($departments as $dept) {
+            $total = AssetAccountability::where('is_current', 1)
+                ->whereHas('userObj', function ($q) use ($dept) { $q->where('department', $dept); })
+                ->distinct('asset_id')->count('asset_id');
+
+            $active = Asset::where('status', 'Active')
+                ->whereHas('accountabilities', function ($q) use ($dept) { $q->where('is_current', 1)->whereHas('userObj', function ($u) use ($dept) { $u->where('department', $dept); }); })
+                ->count();
+
+            $forRepair = Asset::where('status', 'For Repair')
+                ->whereHas('accountabilities', function ($q) use ($dept) { $q->where('is_current', 1)->whereHas('userObj', function ($u) use ($dept) { $u->where('department', $dept); }); })
+                ->count();
+
+            $pulledOut = Asset::where('status', 'Pulled Out')
+                ->whereHas('accountabilities', function ($q) use ($dept) { $q->where('is_current', 1)->whereHas('userObj', function ($u) use ($dept) { $u->where('department', $dept); }); })
+                ->count();
+
+            $disposed = Asset::where('status', 'For Disposal')
+                ->whereHas('accountabilities', function ($q) use ($dept) { $q->where('is_current', 1)->whereHas('userObj', function ($u) use ($dept) { $u->where('department', $dept); }); })
+                ->count();
+
+            $head = User::where('department', $dept)->where('role', 'UnitHead')->first();
+            if (! $head) {
+                $head = User::where('department', $dept)->first();
+            }
+
+            $departmentCards[] = [
+                'name' => $dept,
+                'head' => $head ? ($head->first_name . ' ' . $head->last_name) : '—',
+                'total' => $total,
+                'active' => $active,
+                'for_repair' => $forRepair,
+                'pulled_out' => $pulledOut,
+                'disposed' => $disposed,
+            ];
+        }
+
         // show all assets (previously filtered to only assets with approved requests)
 
         if ($search = $request->input('q')) {
             $query->where(function ($q2) use ($search) {
                 $q2->where('asset_name', 'like', "%{$search}%")
                    ->orWhere('asset_code', 'like', "%{$search}%");
+            });
+        }
+
+        // Optional department filter — only apply when explicitly requesting to view assets
+        $showAssets = $request->input('view') === 'assets';
+        if ($showAssets && ($deptFilter = $request->input('department'))) {
+            // Filter assets that currently have accountability in that department
+            $query->whereHas('accountabilities', function ($q) use ($deptFilter) {
+                $q->where('is_current', 1)->whereHas('userObj', function ($u) use ($deptFilter) { $u->where('department', $deptFilter); });
             });
         }
 
@@ -36,7 +86,7 @@ class AssetsController extends Controller
             'disposed' => Asset::where('status', 'For Disposal')->count(),
         ];
 
-        return view('admin.pages.assets', compact('assets', 'counts'));
+        return view('admin.pages.assets', compact('assets', 'counts', 'departmentCards', 'showAssets'));
     }
 
     public function show($id)
